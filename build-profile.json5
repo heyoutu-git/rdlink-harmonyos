@@ -1,0 +1,64 @@
+{
+  app: {
+    // ⚠️ 仓库内是**骨架版**：不含任何签名材料与密码密文。
+    //
+    // 签名配置（certpath / keyAlias / keyPassword / storeFile / storePassword /
+    // profile）全部在 DevEco Studio 的 Signing Configs 里由本机生成，
+    // storePassword/keyPassword 是机器绑定的密文（0000001B… 前缀），只在创作者本机可解密，
+    // 因此**不入库**。克隆本仓库后请在 IDE 中自行配置签名（Debug + Release 两套）。
+    //
+    // 本机真身见 build-profile.local.json5（.gitignore 已排除，不随仓库分发）。
+    signingConfigs: [],
+    products: [
+      {
+        name: 'default',
+        compileSdkVersion: '26.0.0',
+        targetSdkVersion: '6.1.0(23)',
+        compatibleSdkVersion: '6.0.0(20)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
+      {
+        name: 'release',
+        compileSdkVersion: '26.0.0',
+        targetSdkVersion: '6.1.0(23)',
+        compatibleSdkVersion: '6.0.0(20)',
+        runtimeOS: 'HarmonyOS',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+            'release',
+          ],
+        },
+      ],
+    },
+  ],
+}

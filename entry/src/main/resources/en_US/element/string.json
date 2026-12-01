@@ -1,0 +1,11 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "RDLink Remote Desktop Client" },
+    { "name": "EntryAbility_desc", "value": "RDLink Remote Desktop" },
+    { "name": "EntryAbility_label", "value": "RDLink远程控制软件" },
+    { "name": "perm_internet_reason", "value": "Required to connect to your self-hosted ID/relay server and stream the remote desktop" },
+    { "name": "perm_netinfo_reason", "value": "Required to detect the current network type and reconnect automatically on network changes" },
+    { "name": "perm_keeplive_reason", "value": "Required to keep the session alive while the app is in the background" },
+    { "name": "perm_mic_reason", "value": "Required to capture microphone audio for two-way voice during a session" }
+  ]
+}

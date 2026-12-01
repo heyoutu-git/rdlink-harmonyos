@@ -1,0 +1,30 @@
+{
+  "verifiedPassed": true,
+  "message": "OK",
+  "content": {
+    "version-name": "2.0.0",
+    "version-code": 2,
+    "app-distribution-type": "app_gallery",
+    "uuid": "20e53b1a-2ed6-431f-9319-d0f16a1197a7",
+    "validity": {
+      "not-before": 1792289409,
+      "not-after": 1886983809
+    },
+    "type": "release",
+    "bundle-info": {
+      "developer-id": "80086000310838040",
+      "distribution-certificate": "-----BEGIN CERTIFICATE-----\nMIICwDCCAkegAwIBAgIOCf1MzPnFBVdIK8/RCScwCgYIKoZIzj0EAwMwYjELMAkG\nA1UEBgwCQ04xDzANBgNVBAoMBkh1YXdlaTETMBEGA1UECwwKSHVhd2VpIENCRzEt\nMCsGA1UEAwwkSHVhd2VpIENCRyBEZXZlbG9wZXIgUmVsYXRpb25zIENBIEcyMB4X\nDTI2MTAxODAyMTAwOVoXDTI5MTAxODAyMTAwOVowcTELMAkGA1UEBhMCQ04xEjAQ\nBgNVBAoMCeS9leWPi+WcnzEcMBoGA1UECwwTMjA0MzY3NDQ0NDU4NDQ3MzM0NTEw\nMC4GA1UEAwwn5L2V5Y+L5ZyfKDIwNDM2NzQ0NDQ1ODQ0NzMzNDUpXCxSZWxlYXNl\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5Qgp/DJaAse/Xodl62gw7hoh4i8I\n3/tPvG3FdSdcJG0CMJOLMxuSjgUZdE0YVQgjx65Ldho4rOu1Sxt0XvqTNaOB0TCB\nzjAdBgNVHQ4EFgQU9jWqwyr+O72hTqMuaa8+DrPt8A8wDAYDVR0TAQH/BAIwADAf\nBgNVHSMEGDAWgBTbXpOyI+jQ5P5xembppHNHW3/zXjBZBgNVHR8EUjBQME6gTKBK\nhkhodHRwOi8vaDVob3N0aW5nLWRyY24uZGJhbmtjZG4uY24vY2NoNS9jcmwvaGRy\nY2FnMi9IdWF3ZWlDQkdIRFJHMmNybC5jcmwwDgYDVR0PAQH/BAQDAgeAMBMGA1Ud\nJQQMMAoGCCsGAQUFBwMDMAoGCCqGSM49BAMDA2cAMGQCMAQMo7GO97vWS/i1+DHN\nzC4AIGKIvGTb8H2jTZPK8S+vFhL0Knj0ly25bV+Q8efaqQIwF3gZY6m3F/k2P0ov\nqSVDqzEle9y3ZTQQvA1MeWx7JQEFwLZmxQG/NvJ3LOAZwS1/\n-----END CERTIFICATE-----\n",
+      "bundle-name": "com.rdlink.remote",
+      "apl": "normal",
+      "app-feature": "hos_normal_app",
+      "app-identifier": "6917619387047185838"
+    },
+    "baseapp-info": {},
+    "permissions": {},
+    "acls": {
+      "allowed-acls": []
+    },
+    "app-privilege-capabilities": [],
+    "issuer": "app_gallery"
+  }
+}

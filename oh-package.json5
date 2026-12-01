@@ -1,0 +1,32 @@
+{
+  /*
+   * modelVersion 必须与本机安装的 DevEco Studio / Command Line Tools 版本一致，
+   * 否则 hvigor 同步会直接报 "modelVersion mismatch" 并拒绝构建。
+   *
+   * ⚠️ 共三处必须写成同一个值，只改一处必然同步失败：
+   *   ① 本文件            oh-package.json5
+   *   ② hvigor/hvigor-config.json5
+   *   ③ build-profile.json5（compileSdkVersion / targetSdkVersion / compatibleSdkVersion）
+   *   自检：node scripts/check-toolchain.js  会比对 ①②③ 是否一致
+   *
+   * 当前值对应 DevEco Studio 26.0.0.821（SDK HarmonyOS 26.0.0 / API 26，
+   * hvigor 6.26.4）。modelVersion 跟的是 SDK 平台版本（26.0.0），
+   * 不是 hvigor 自身版本（6.26.4），两者不要混。
+   *
+   * 这个值由官方脚手架实测得出：
+   *   devecocli create --project-path <tmp> --app-name TplProbe
+   * 换装机版本后重跑一次即可抄到权威值，别靠猜。
+   */
+  "modelVersion": "26.0.0",
+  "name": "rdlink-harmonyos",
+  "version": "1.0.0",
+  "description": "RDLink for HarmonyOS NEXT —— 非官方分支，基于 RustDesk 1.4.9 (AGPL-3.0-only)",
+  "main": "",
+  "author": "RDLink",
+  "license": "AGPL-3.0-only",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.25",
+    "@ohos/hamock": "1.0.0"
+  }
+}

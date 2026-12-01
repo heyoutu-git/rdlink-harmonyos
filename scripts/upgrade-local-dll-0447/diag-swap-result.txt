@@ -1,0 +1,20 @@
+=== diag swap run at 2026/10/04 周日 18:01:12.10 === 
+[1/5] stop service and processes 
+.
+RustDesk Service 服务已成功停止。
+
+成功: 已终止进程 "rustdesk.exe"，其 PID 为 24112。
+成功: 已终止进程 "rustdesk.exe"，其 PID 为 30928。
+[2/5] backup current dll + ensure diag dir 
+[3/5] copy diag dll 
+已复制         1 个文件。
+[4/5] start service and GUI 
+RustDesk Service 服务正在启动 .
+RustDesk Service 服务已经启动成功。
+
+[5/5] verify 
+live dll size now: 45911040 
+MD5 的 E:\RustDesk\librustdesk.dll 哈希:
+20d820710deab68c2f2ff3f431eb44c1
+CertUtil: -hashfile 命令成功完成。
+=== diag swap finished 2026/10/04 周日 18:01:20.67 === 

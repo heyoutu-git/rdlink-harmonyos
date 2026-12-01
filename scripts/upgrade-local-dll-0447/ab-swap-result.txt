@@ -1,0 +1,16 @@
+=== AB swap run at 2026/10/04 周日 13:41:26.99 === 
+live dll size: 45901824 
+current is: NEW 
+[A-test] switching to OLD dll (6701fbf8, no priming)... 
+
+RustDesk Service 服务已成功停止。
+
+成功: 已终止进程 "rustdesk.exe"，其 PID 为 31408。
+成功: 已终止进程 "rustdesk.exe"，其 PID 为 36848。
+已复制         1 个文件。
+RustDesk Service 服务正在启动 .
+RustDesk Service 服务已经启动成功。
+
+now running OLD dll. 
+live dll size now: 36167024 
+=== AB swap finished 2026/10/04 周日 13:41:32.69 === 

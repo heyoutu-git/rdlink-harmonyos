@@ -1,0 +1,78 @@
+# RDLink 混淆规则（release 构建）
+#
+# 原则：只保留「有外部契约」的名字，其余尽量混淆。
+#
+# 1) NAPI 桥：被 native 侧按名查找的符号不能混淆（napi_init.cpp registerModule）
+-keep-global-name
+coreInit
+coreVersion
+getMyId
+setServerConfig
+startService
+stopService
+svcStatus
+connect
+disconnect
+sendMouse
+sendKey
+sendClipboard
+switchDisplay
+setQuality
+on
+off
+addressBookList
+lanPeers
+
+# 2) 跨端字段口径（PRD §6.2 唯一真源）：
+#    这些 key 会进入 RDB 列名、上报 JSON 与导出文件，改名即等于破坏契约。
+#    ArkTS 的属性名不参与混淆时无影响；这里显式声明以防后续开启属性混淆。
+-keep-property-name
+session_id
+direction
+account_id
+controller_id
+controller_platform
+controlled_id
+controlled_platform
+controlled_hostname
+link_type
+started_at
+ended_at
+duration_ms
+result
+fail_reason
+local_ip_masked
+remote_ip_masked
+reported
+idempotency_key
+retry_count
+last_error
+audit_enabled
+report_enabled
+api_url
+device_id
+my_id
+
+# 3) 反射/序列化相关：JSON 解析依赖属性名，保留 DTO 字段
+-keep-property-name
+apiServer
+accountName
+tokenExpireAt
+userId
+userName
+myName
+myPlatform
+hwid
+peerId
+hostname
+platform
+username
+
+# 4) 显式保留入口与 Ability
+-keep-file-name
+EntryAbility
+Index
+
+# 5) 便于问题定位：保留源码行号（不保留局部变量名）
+-keep-source-file-name
+-keep-line-number

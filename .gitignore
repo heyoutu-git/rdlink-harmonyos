@@ -1,0 +1,88 @@
+# ── 构建产物（PRD §11.3 门禁）─────────────────────────────
+/build/
+/entry/build/
+/entry/.preview/
+/entry/.cxx/
+**/oh_modules/
+**/.hvigor/
+**/.clangd/
+**/.clang-format
+**/.clang-tidy
+*.hap
+*.har
+*.hsp
+*.app
+
+# ── 签名材料：绝不入库 ────────────────────────────────────
+*.p12
+*.cer
+*.p7b
+*.csr
+*.keystore
+*.jks
+/signature/
+build-profile.local.json5
+# oh-package-lock.json5 可入库；ohpm 的本地缓存不入库
+#
+# ⚠️ build-profile.json5 不能整体忽略（它同时承载 products / SDK 版本等必需配置），
+# 但 devecocli signature generate 会把 signingConfigs 的
+# storePassword / keyPassword（0000001b… 前缀的机器绑定密文）写进该文件。
+# 该密文只能在本机解密，换机不可用，但仍属敏感信息。若日后 git init：
+#   - 提交前用 `git diff build-profile.json5` 确认没带上 signingConfigs 明文/密文；
+#   - 或改用 hvigor 的 `--no-daemon -p signingConfig=...` 在本地临时注入。
+# 签名材料本体（.p12/.cer/.p7b/.csr）落在 ~/.ohos/config/，本就在仓库之外。
+
+# ── 本地配置与运行数据 ────────────────────────────────────
+local.properties
+/.idea/
+/.vscode/
+# TypeScript 增量编译缓存（.tsbuildinfo 等），含随机哈希，绝不入库
+/.cache/
+.DS_Store
+*.log
+# 例外：M0 交叉编译证据日志是文档的一部分（docs/M0-verification.md 引用它），
+# 必须入库，否则报告里的结论失去可追溯性。放在 *.log 之后才能覆盖它。
+!docs/evidence/*.log
+/logs/
+/data/
+
+# ── 环境变量文件（含服务器地址 / Key / 控制台密钥）────────
+.env
+.env.*
+!.env.example
+scripts/*.local.sh
+scripts/*.local.bat
+
+# ── Rust 核心层 ───────────────────────────────────────────
+# 预编译静态库体积大且属外部产物，按需本地放置
+/core/*.a
+/core/*.so
+/core/target/
+# 仅保留目录占位与头文件
+!/core/include/
+
+# 第三方依赖的交叉编译产物（libsodium 等）。
+# ⚠️ 注意 `/core/*.a` 里的 `*` 不跨目录，管不到 core/third_party/... 下的库，
+#    所以这里必须单独排一条 —— 否则 411KB 的 libsodium.a 会被 git 收进去。
+#    生成方式见 scripts/build-libsodium.py（脚本头部写清了为什么必须自己编）。
+/core/third_party/
+
+# ── 脱敏报告与扫描产物 ────────────────────────────────────
+/scripts/scan-report.txt
+
+# ── 本地诊断转储（hilog/diag 单文件可达 80MB+，不入库）──────
+/diag-*.txt
+/hilog-*.txt
+/crash-*.txt
+/probe-*.log
+/svc-*.txt
+/proc-paths.txt
+/old-svc-check.txt
+
+# ── 本地注入实验产物（含 43MB DLL 二进制）──────────────────
+/scripts/upgrade-local-dll-0447/*.dll
+
+# ── Python 缓存与临时文件 ──────────────────────────────────
+__pycache__/
+*.pyc
+*.tmp.*

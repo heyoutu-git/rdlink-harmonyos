@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_test_desc",
+      "value": "RDLink 单元测试模块（不参与正式打包）"
+    },
+    {
+      "name": "TestAbility_desc",
+      "value": "RDLink 测试宿主 Ability"
+    },
+    {
+      "name": "TestAbility_label",
+      "value": "RDLink Test"
+    }
+  ]
+}

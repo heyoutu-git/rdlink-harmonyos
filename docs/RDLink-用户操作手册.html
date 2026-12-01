@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RDLink 用户操作手册</title>
+<style>
+  :root {
+    --blue: #1B6BFF;
+    --blue-soft: #EAF1FF;
+    --ink: #1F2937;
+    --ink-2: #55637A;
+    --line: #E3E8F0;
+    --bg: #F5F7FB;
+    --card: #FFFFFF;
+    --orange: #FF7A00;
+    --green: #10A95B;
+    --bar: #161D2E;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans SC", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.75;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px 80px; }
+  header.hero {
+    background: linear-gradient(135deg, #0E1630 0%, #16294F 60%, #1B6BFF 130%);
+    color: #fff; padding: 46px 20px 40px; text-align: center;
+  }
+  header.hero h1 { font-size: 30px; letter-spacing: 2px; }
+  header.hero .slogan { color: #7FB0FF; margin-top: 6px; font-size: 15px; letter-spacing: 6px; }
+  header.hero .meta { margin-top: 14px; font-size: 13px; color: #9FB2D6; }
+  h2 {
+    font-size: 21px; margin: 44px 0 6px; display: flex; align-items: center; gap: 10px;
+  }
+  h2 .no {
+    background: var(--blue); color: #fff; width: 30px; height: 30px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 15px; flex: none;
+  }
+  h3 { font-size: 16px; margin: 22px 0 6px; color: #16294F; }
+  p { margin: 8px 0; color: var(--ink); }
+  .sub { color: var(--ink-2); font-size: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; margin: 14px 0;
+  }
+  .tip {
+    border-left: 4px solid var(--blue); background: var(--blue-soft);
+    border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14px;
+  }
+  .warn {
+    border-left: 4px solid var(--orange); background: #FFF4E8;
+    border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14px;
+  }
+  .okk {
+    border-left: 4px solid var(--green); background: #EAF8F0;
+    border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; background: #fff; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--blue-soft); color: #16294F; white-space: nowrap; }
+  tr:nth-child(even) td { background: #FAFBFE; }
+  .steps { counter-reset: st; margin: 12px 0; }
+  .steps li {
+    list-style: none; position: relative; padding: 8px 0 8px 40px; counter-increment: st;
+  }
+  .steps li::before {
+    content: counter(st);
+    position: absolute; left: 0; top: 9px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fig {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin: 16px 0; text-align: center;
+  }
+  .fig figcaption { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+  .kbd {
+    background: #EEF2F8; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 6px; padding: 1px 7px; font-size: 13px; white-space: nowrap;
+  }
+  .toc { columns: 2; column-gap: 30px; font-size: 14px; }
+  .toc a { color: var(--blue); text-decoration: none; display: block; padding: 4px 0; }
+  .toc a:hover { text-decoration: underline; }
+  footer { text-align: center; color: var(--ink-2); font-size: 12px; margin-top: 60px; }
+  @media print {
+    body { background: #fff; }
+    .card, .fig { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>RDLink 用户操作手册</h1>
+  <div class="slogan">远 即 是 近</div>
+  <div class="meta">适用版本 0.4.99 及以上 · 出品：杭州钮赢科技有限公司</div>
+</header>
+
+<div class="wrap">
+
+<!-- ══════════════ 目录 ══════════════ -->
+<div class="card" style="margin-top:24px">
+  <b>目录</b>
+  <div class="toc" style="margin-top:8px">
+    <a href="#s1">一、快速上手：连接一台电脑</a>
+    <a href="#s2">二、会话界面总览</a>
+    <a href="#s3">三、基础手势（直接模式）</a>
+    <a href="#s4">四、触控板模式（推荐）</a>
+    <a href="#s5">五、文字拖选与拖选放大镜</a>
+    <a href="#s6">六、放大镜查看工具</a>
+    <a href="#s7">七、滚动锁（仿中键自动滚动）</a>
+    <a href="#s8">八、控制条按钮速查表</a>
+    <a href="#s9">九、全屏与悬浮窗控条</a>
+    <a href="#s10">十、关于、联系与备案信息</a>
+    <a href="#s11">十一、常见问题</a>
+  </div>
+</div>
+
+<!-- ══════════════ 一、快速上手 ══════════════ -->
+<h2 id="s1"><span class="no">1</span>快速上手：连接一台电脑</h2>
+<p>打开 RDLink，输入远端电脑的<b>设备 ID</b>，点「连接」即可。首次连接需输入远端设置的连接密码（或远端确认）。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 620 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <!-- 手机框 -->
+  <rect x="190" y="10" width="240" height="310" rx="26" fill="#101828" />
+  <rect x="198" y="18" width="224" height="294" rx="20" fill="#F5F7FB" />
+  <!-- 状态栏 -->
+  <text x="308" y="38" font-size="10" fill="#55637A" text-anchor="middle">状态栏</text>
+  <!-- App 标题 -->
+  <text x="308" y="66" font-size="16" font-weight="bold" fill="#1F2937" text-anchor="middle">RDLink</text>
+  <text x="308" y="84" font-size="10" fill="#8A97AC" text-anchor="middle">输入设备 ID 连接远端电脑</text>
+  <!-- ID 输入框 -->
+  <rect x="222" y="98" width="176" height="42" rx="10" fill="#FFFFFF" stroke="#E3E8F0"/>
+  <text x="310" y="124" font-size="14" fill="#55637A" text-anchor="middle">设备 ID：3 0 6 5 0 3 5 9 7</text>
+  <!-- 连接 / 重置 等宽 -->
+  <rect x="222" y="152" width="84" height="38" rx="10" fill="#1B6BFF"/>
+  <text x="264" y="176" font-size="13" fill="#fff" text-anchor="middle">连 接</text>
+  <rect x="314" y="152" width="84" height="38" rx="10" fill="#EEF2F8" stroke="#D8DFEA"/>
+  <text x="356" y="176" font-size="13" fill="#3D4A5F" text-anchor="middle">重 置</text>
+  <!-- 收藏设备 -->
+  <text x="234" y="212" font-size="11" fill="#8A97AC">收藏设备</text>
+  <rect x="222" y="220" width="176" height="34" rx="9" fill="#FFFFFF" stroke="#E3E8F0"/>
+  <circle cx="238" cy="237" r="8" fill="#EAF1FF"/><text x="238" y="241" font-size="9" fill="#1B6BFF" text-anchor="middle">★</text>
+  <text x="254" y="241" font-size="12" fill="#1F2937">办公室电脑</text>
+  <text x="386" y="241" font-size="10" fill="#8A97AC" text-anchor="end">4581279</text>
+  <rect x="222" y="260" width="176" height="34" rx="9" fill="#FFFFFF" stroke="#E3E8F0"/>
+  <circle cx="238" cy="277" r="8" fill="#EAF1FF"/><text x="238" y="281" font-size="9" fill="#1B6BFF" text-anchor="middle">★</text>
+  <text x="254" y="281" font-size="12" fill="#1F2937">家里工作机</text>
+</svg>
+<figcaption>图 1-1 首页：输入设备 ID，「连接 / 重置」两个按钮等宽并排；常用设备可收藏，一键重连</figcaption>
+</figure>
+
+<div class="tip">📌 连接成功过的设备会出现在「收藏设备」列表，点一下即可直接发起连接，不用再输 ID。</div>
+
+<!-- ══════════════ 二、会话界面总览 ══════════════ -->
+<h2 id="s2"><span class="no">2</span>会话界面总览</h2>
+<p>连接成功后进入会话页。整个界面分三层：<b>远端画面</b>（占满中间）、<b>窗控条</b>（画面顶部，可收起）、<b>控制条</b>（底部工具栏）。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 620 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <!-- 手机框 -->
+  <rect x="190" y="8" width="240" height="384" rx="26" fill="#101828" />
+  <rect x="198" y="16" width="224" height="368" rx="20" fill="#0B0F18" />
+  <!-- 窗控条（单行） -->
+  <rect x="204" y="24" width="212" height="30" rx="8" fill="#161D2E"/>
+  <circle cx="220" cy="39" r="9" fill="#2A3550"/><text x="220" y="43" font-size="9" fill="#AFC0E0" text-anchor="middle">⌨</text>
+  <circle cx="244" cy="39" r="9" fill="#2A3550"/><text x="244" y="43" font-size="8" fill="#AFC0E0" text-anchor="middle">Ctrl</text>
+  <circle cx="266" cy="39" r="9" fill="#2A3550"/><text x="266" y="43" font-size="8" fill="#AFC0E0" text-anchor="middle">Alt</text>
+  <text x="404" y="43" font-size="11" fill="#8A97AC" text-anchor="end">▾</text>
+  <!-- 远端画面（模拟桌面） -->
+  <rect x="204" y="60" width="212" height="112" fill="#1E3A5F"/>
+  <rect x="212" y="70" width="120" height="60" rx="4" fill="#2E5077"/>
+  <text x="272" y="104" font-size="10" fill="#9FC2E8" text-anchor="middle">远端电脑桌面</text>
+  <rect x="216" y="136" width="6" height="30" rx="3" fill="#55779B"/>
+  <text x="312" y="182" font-size="9" fill="#7E9CC0" text-anchor="middle">（远程画面 · 手指直接点按操作）</text>
+  <!-- 虚拟指针示意 -->
+  <circle cx="330" cy="120" r="8" fill="#0B0F18" opacity="0.55"/>
+  <path d="M330 112 v16 M322 120 h16" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 控制条 -->
+  <rect x="204" y="180" width="212" height="188" rx="12" fill="#161D2E"/>
+  <!-- 第一行按钮 -->
+  <g>
+    <circle cx="234" cy="208" r="13" fill="#2A3550"/><text x="234" y="212" font-size="9" fill="#DCE6FA" text-anchor="middle">断</text>
+    <circle cx="272" cy="208" r="13" fill="#2A3550"/><text x="272" y="212" font-size="9" fill="#DCE6FA" text-anchor="middle">⌨</text>
+    <circle cx="310" cy="208" r="13" fill="#2A3550"/><text x="310" y="212" font-size="8" fill="#DCE6FA" text-anchor="middle">快捷</text>
+    <circle cx="348" cy="208" r="13" fill="#2A3550"/><text x="348" y="212" font-size="9" fill="#DCE6FA" text-anchor="middle">左键</text>
+    <circle cx="386" cy="208" r="13" fill="#2A3550"/><text x="386" y="212" font-size="9" fill="#DCE6FA" text-anchor="middle">右键</text>
+  </g>
+  <g>
+    <circle cx="234" cy="246" r="13" fill="#2A3550"/><text x="234" y="250" font-size="8" fill="#DCE6FA" text-anchor="middle">触控板</text>
+    <circle cx="272" cy="246" r="13" fill="#2A3550"/><text x="272" y="250" font-size="8" fill="#DCE6FA" text-anchor="middle">放大镜</text>
+    <circle cx="310" cy="246" r="13" fill="#2A3550"/><text x="310" y="250" font-size="8" fill="#DCE6FA" text-anchor="middle">剪贴板</text>
+    <circle cx="348" cy="246" r="13" fill="#3D5A96"/><text x="348" y="250" font-size="8" fill="#FFFFFF" text-anchor="middle">滚动锁</text>
+    <circle cx="386" cy="246" r="13" fill="#2A3550"/><text x="386" y="250" font-size="9" fill="#DCE6FA" text-anchor="middle">🔊</text>
+  </g>
+  <g>
+    <circle cx="234" cy="284" r="13" fill="#2A3550"/><text x="234" y="288" font-size="9" fill="#DCE6FA" text-anchor="middle">🎙</text>
+    <circle cx="272" cy="284" r="13" fill="#2A3550"/><text x="272" y="288" font-size="8" fill="#DCE6FA" text-anchor="middle">显示器</text>
+    <circle cx="310" cy="284" r="13" fill="#2A3550"/><text x="310" y="288" font-size="8" fill="#DCE6FA" text-anchor="middle">全屏</text>
+  </g>
+  <text x="310" y="330" font-size="9" fill="#8A97AC" text-anchor="middle">底部控制条（部分常用按钮）</text>
+  <!-- 标注线 -->
+  <line x1="404" y1="39" x2="500" y2="39" stroke="#1B6BFF" stroke-width="1"/>
+  <text x="504" y="42" font-size="11" fill="#1B6BFF">① 窗控条（可收起）</text>
+  <line x1="416" y1="116" x2="500" y2="116" stroke="#1B6BFF" stroke-width="1"/>
+  <text x="504" y="119" font-size="11" fill="#1B6BFF">② 远端画面</text>
+  <line x1="416" y1="274" x2="500" y2="274" stroke="#1B6BFF" stroke-width="1"/>
+  <text x="504" y="277" font-size="11" fill="#1B6BFF">③ 控制条</text>
+</svg>
+<figcaption>图 2-1 会话页三层结构：① 顶部窗控条（单行，右侧 ▾ 收起）② 中间远端画面 ③ 底部控制条</figcaption>
+</figure>
+
+<!-- ══════════════ 三、基础手势 ══════════════ -->
+<h2 id="s3"><span class="no">3</span>基础手势（直接模式）</h2>
+<p>不开任何模式时，手指在画面上的操作会<b>按手指位置直接映射</b>到远端：</p>
+<table>
+  <tr><th>手势</th><th>远端效果</th></tr>
+  <tr><td>单指轻点</td><td>鼠标左键单击</td></tr>
+  <tr><td>单指长按不动（约半秒）</td><td>按下左键进入拖选，移动手指拖动，抬手释放</td></tr>
+  <tr><td>双指上下滑动</td><td>鼠标滚轮（一格 24 齿感）</td></tr>
+  <tr><td>双指张开 / 捏合</td><td>画面放大 / 缩小；放大后单指拖动 = 平移画面</td></tr>
+  <tr><td>控制条「左键」按钮</td><td>切换拖动模式：开启后<b>按下即拖选</b>（不用长按），适合连续拖文件</td></tr>
+  <tr><td>控制条「右键」按钮</td><td>右键模式：下一次轻点 = 鼠标右键，点完自动恢复左键</td></tr>
+</table>
+<div class="warn">⚠️ 画面放大（zoom &gt; 1）时，单指拖动固定为「平移视口」，此时不会触发拖选——先双指缩回 1:1 再做拖选。</div>
+
+<!-- ══════════════ 四、触控板模式 ══════════════ -->
+<h2 id="s4"><span class="no">4</span>触控板模式（推荐）</h2>
+<p>点控制条「触控板」开启后，手机画面变成一块<b>笔记本触控板</b>：手指不再直接压住目标，而是驱动一个<b>虚拟指针</b>（画面上的蓝点）。手指与指针分离，指哪看哪，特别适合点小按钮、小滚动条。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 620 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <!-- 三格示意 -->
+  <g>
+    <rect x="20" y="20" width="180" height="180" rx="10" fill="#1E3A5F"/>
+    <text x="110" y="216" font-size="12" fill="#1F2937" text-anchor="middle">① 滑动：移动蓝点</text>
+    <path d="M50 140 Q90 90 150 100" stroke="#7FB0FF" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+    <path d="M150 100 l-8 -1 M150 100 l-5 7" stroke="#7FB0FF" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="100" r="9" fill="#161D2E" opacity="0.6"/>
+    <circle cx="150" cy="100" r="4" fill="#1B6BFF"/>
+    <circle cx="150" cy="100" r="9" fill="none" stroke="#FF7A00" stroke-width="2"/>
+    <text x="110" y="46" font-size="10" fill="#9FC2E8" text-anchor="middle">手指轨迹 → 蓝点跟随</text>
+  </g>
+  <g>
+    <rect x="220" y="20" width="180" height="180" rx="10" fill="#1E3A5F"/>
+    <text x="310" y="216" font-size="12" fill="#1F2937" text-anchor="middle">② 轻点：左键单击</text>
+    <circle cx="310" cy="105" r="9" fill="#161D2E" opacity="0.6"/>
+    <circle cx="310" cy="105" r="4" fill="#1B6BFF"/>
+    <circle cx="310" cy="105" r="9" fill="none" stroke="#FF7A00" stroke-width="2"/>
+    <circle cx="310" cy="105" r="20" fill="none" stroke="#10A95B" stroke-width="2" opacity="0.9"/>
+    <text x="310" y="52" font-size="10" fill="#9FC2E8" text-anchor="middle">点在蓝点位置（非手指下）</text>
+    <text x="310" y="66" font-size="9" fill="#7ECC9F" text-anchor="middle">↖ 左键单击发生在指针处</text>
+  </g>
+  <g>
+    <rect x="420" y="20" width="180" height="180" rx="10" fill="#1E3A5F"/>
+    <text x="510" y="216" font-size="12" fill="#1F2937" text-anchor="middle">③ 长按：右键 / 武装拖选</text>
+    <circle cx="510" cy="105" r="9" fill="#161D2E" opacity="0.6"/>
+    <circle cx="510" cy="105" r="4" fill="#1B6BFF"/>
+    <circle cx="510" cy="105" r="9" fill="none" stroke="#FF7A00" stroke-width="2"/>
+    <circle cx="510" cy="105" r="26" fill="none" stroke="#FF7A00" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="510" y="52" font-size="10" fill="#9FC2E8" text-anchor="middle">按住约 0.55 秒</text>
+    <text x="510" y="150" font-size="9" fill="#FFB874" text-anchor="middle">不移动抬手 = 右键</text>
+    <text x="510" y="166" font-size="9" fill="#FFB874" text-anchor="middle">继续移动 = 左键拖选（见第五章）</text>
+  </g>
+</svg>
+<figcaption>图 4-1 触控板模式三种核心手势：滑动移指针 / 轻点左键 / 长按右键或武装拖选</figcaption>
+</figure>
+
+<h3>右缘吸附</h3>
+<p>长按武装时，如果指针落在远端<b>屏幕最右侧 28px 内</b>（滚动条区域），X 方向自动锁定——之后怎么滑都只走垂直方向，专治细滚动条拖歪。</p>
+
+<div class="tip">📌 触控板滑动是<b>半速精调</b>（手指动 2 厘米 ≈ 指针动 1 厘米），这是特性不是卡顿：为的是能逐像素逼近小目标。</div>
+
+<!-- ══════════════ 五、拖选放大镜 ══════════════ -->
+<h2 id="s5"><span class="no">5</span>文字拖选与拖选放大镜</h2>
+<p>触控板模式下做文字选择时，会自动弹出<b>拖选放大镜</b>：放大镜圈浮在指针上方，圈里的蓝色竖线就是当前指针（光标）的真实落点，字看不清也能精确选。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 620 260" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <!-- 步骤条 -->
+  <g>
+    <rect x="30" y="30" width="140" height="30" rx="15" fill="#EAF1FF"/>
+    <text x="100" y="50" font-size="12" fill="#16294F" text-anchor="middle">① 滑动 → 长按半秒</text>
+    <rect x="185" y="30" width="140" height="30" rx="15" fill="#EAF1FF"/>
+    <text x="255" y="50" font-size="12" fill="#16294F" text-anchor="middle">② 圈出现（定位起点）</text>
+    <rect x="340" y="30" width="140" height="30" rx="15" fill="#EAF1FF"/>
+    <text x="410" y="50" font-size="12" fill="#16294F" text-anchor="middle">③ 圈里微调 → 拖动</text>
+    <rect x="495" y="30" width="110" height="30" rx="15" fill="#DFF3E8"/>
+    <text x="550" y="50" font-size="12" fill="#0B6B3A" text-anchor="middle">④ 抬手 = 释放</text>
+  </g>
+  <!-- 放大镜圈放大图 -->
+  <rect x="80" y="85" width="460" height="140" rx="12" fill="#1E3A5F"/>
+  <!-- 圈：圆角矩形窗口 -->
+  <rect x="230" y="105" width="170" height="100" rx="20" fill="#0B1220" stroke="#1B6BFF" stroke-width="2"/>
+  <clipPath id="cp"><rect x="230" y="105" width="170" height="100" rx="20"/></clipPath>
+  <g clip-path="url(#cp)">
+    <rect x="230" y="105" width="170" height="100" fill="#23456B"/>
+    <text x="315" y="140" font-size="15" fill="#CFE2F8" text-anchor="middle">被放大的远端</text>
+    <text x="315" y="165" font-size="15" fill="#CFE2F8" text-anchor="middle">画面文字 ABC</text>
+  </g>
+  <!-- 蓝线 -->
+  <line x1="315" y1="105" x2="315" y2="205" stroke="#1B6BFF" stroke-width="2.5"/>
+  <text x="315" y="222" font-size="11" fill="#1B6BFF" text-anchor="middle">▲ 蓝线 = 光标（指针）落点</text>
+  <circle cx="315" cy="235" r="0" />
+  <text x="100" y="145" font-size="11" fill="#9FC2E8">手指在圈外任意位置</text>
+  <text x="100" y="162" font-size="11" fill="#9FC2E8">缓慢滑动微调</text>
+  <text x="100" y="179" font-size="11" fill="#9FC2E8">（指针半速跟随）</text>
+  <path d="M120 185 Q200 205 292 210" stroke="#7FB0FF" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+</svg>
+<figcaption>图 5-1 拖选放大镜：圈里看到的是光标周围的放大画面，蓝线对准要选的字，抬手结束选择、圈消失</figcaption>
+</figure>
+
+<ul style="margin:8px 0 0 20px" class="sub">
+  <li>定位好起点后，圈<b>自动收起</b>；继续滑动 = 拖动选择，蓝点仍显示指针位置。</li>
+  <li>放大倍率约 1.1 倍、取景 130×91——只看清落点，不做高倍放大。</li>
+</ul>
+
+<!-- ══════════════ 六、放大镜查看工具 ══════════════ -->
+<h2 id="s6"><span class="no">6</span>放大镜查看工具</h2>
+<p>想看清画面里某个区域的<b>小字</b>（不操作、纯查看）时，用控制条「放大镜」按钮：</p>
+<ol class="steps">
+  <li>点控制条「放大镜」——开启后画面自动切到高清档（更清晰）。</li>
+  <li>手指按住并拖动：圈显示指下远端画面的放大视图（约 0.8 倍缩放取样），圈跟手指走。</li>
+  <li>松手或再点一次「放大镜」关闭，并恢复原画质档位。</li>
+</ol>
+<div class="okk">✅ 查看放大镜<b>只看不点</b>：不会向远端发送任何点击，纯“放大看”。它与拖选放大镜互斥——开一个会自动关另一个。</div>
+
+<!-- ══════════════ 七、滚动锁 ══════════════ -->
+<h2 id="s7"><span class="no">7</span>滚动锁（仿中键自动滚动）</h2>
+<p>复刻 Windows 鼠标<b>中键自动滚动</b>：点一下锁，远端光标变成四向滚动图标，之后移动指针控制滚动方向和速度，再点一下解锁。<b>不需要先开触控板</b>，控制条直接点按即用。</p>
+
+<figure class="fig">
+<svg viewBox="0 0 620 250" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+  <g>
+    <rect x="20" y="20" width="180" height="190" rx="10" fill="#1E3A5F"/>
+    <text x="110" y="228" font-size="12" fill="#1F2937" text-anchor="middle">① 点「滚动锁」按钮</text>
+    <text x="110" y="50" font-size="10" fill="#9FC2E8" text-anchor="middle">先在要滚动的窗口上按一下</text>
+    <circle cx="110" cy="110" r="9" fill="#161D2E" opacity="0.6"/>
+    <circle cx="110" cy="110" r="4" fill="#1B6BFF"/>
+    <circle cx="110" cy="110" r="9" fill="none" stroke="#FF7A00" stroke-width="2"/>
+    <!-- 控制条按钮：复刻 ic_scroll.svg（圆圈+上下双箭头） -->
+    <circle cx="110" cy="152" r="21" fill="#3D5A96"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="110" cy="152" r="13.6"/>
+      <line x1="110" y1="144.8" x2="110" y2="159.2"/>
+      <polyline points="106.4,148.4 110,144.8 113.6,148.4"/>
+      <polyline points="106.4,155.6 110,159.2 113.6,155.6"/>
+    </g>
+    <text x="110" y="182" font-size="9" fill="#9FC2E8" text-anchor="middle">中键单击 @ 手指处</text>
+  </g>
+  <g>
+    <rect x="220" y="20" width="180" height="190" rx="10" fill="#1E3A5F"/>
+    <text x="310" y="228" font-size="12" fill="#1F2937" text-anchor="middle">② 滑动 = 控制滚动</text>
+    <circle cx="310" cy="110" r="20" fill="#161D2E" opacity="0.6"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="310" cy="110" r="12"/>
+      <line x1="310" y1="103.6" x2="310" y2="116.4"/>
+      <polyline points="307,106.4 310,103.6 313,106.4"/>
+      <polyline points="307,113.6 310,116.4 313,113.6"/>
+    </g>
+    <circle cx="310" cy="110" r="34" fill="none" stroke="#FF7A00" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.8"/>
+    <text x="310" y="52" font-size="10" fill="#9FC2E8" text-anchor="middle">远端出现四向滚动图标</text>
+    <text x="310" y="166" font-size="9" fill="#FFB874" text-anchor="middle">离锚点越远滚得越快</text>
+    <text x="310" y="182" font-size="9" fill="#FFB874" text-anchor="middle">回到锚点 = 停止滚动</text>
+  </g>
+  <g>
+    <rect x="420" y="20" width="180" height="190" rx="10" fill="#1E3A5F"/>
+    <text x="510" y="228" font-size="12" fill="#1F2937" text-anchor="middle">③ 轻点画布退出</text>
+    <circle cx="510" cy="110" r="20" fill="#161D2E" opacity="0.6"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="510" cy="110" r="12"/>
+      <line x1="510" y1="103.6" x2="510" y2="116.4"/>
+      <polyline points="507,106.4 510,103.6 513,106.4"/>
+      <polyline points="507,113.6 510,116.4 513,113.6"/>
+    </g>
+    <path d="M478 76 l-14 -12 M478 76 l-3 -12 M478 76 l-12 -3" stroke="#10A95B" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <text x="510" y="52" font-size="10" fill="#9FC2E8" text-anchor="middle">或再点一次滚动锁按钮</text>
+    <text x="510" y="166" font-size="9" fill="#7ECC9F" text-anchor="middle">指针恢复蓝点样式</text>
+    <text x="510" y="182" font-size="9" fill="#7ECC9F" text-anchor="middle">滚动锁期间指针 1:1 全速</text>
+  </g>
+</svg>
+<figcaption>图 7-1 滚动锁三步：点按钮（在手指位置发中键单击）→ 滑动控制滚动 → 轻点退出</figcaption>
+</figure>
+
+<table>
+  <tr><th>细节</th><th>说明</th></tr>
+  <tr><td>锚点位置</td><td>点按钮那一刻，指针自动重锚到<b>手指最后落点</b>——“按到哪锁到哪”，锚点即滚动起点</td></tr>
+  <tr><td>滚动方向</td><td>锚点上方 = 向上滚，下方 = 向下滚，左右同理；距离锚点越远速度越快</td></tr>
+  <tr><td>指针速度</td><td>滚动锁期间 1:1 全速（不经过触控板的半速精调），手感直接</td></tr>
+  <tr><td>互斥</td><td>滚动锁期间：长按不产生左键拖选、轻点=退出、双指手势被忽略；开启放大镜会先自动收锁</td></tr>
+  <tr><td>断开保护</td><td>会话断开自动复位。若忘了解锁，下次会话第一次轻点会多一次中键（浏览器里表现为新开标签页）——注意轻点画布退出即可</td></tr>
+</table>
+
+<!-- ══════════════ 八、按钮速查表 ══════════════ -->
+<h2 id="s8"><span class="no">8</span>控制条按钮速查表</h2>
+<table>
+  <tr><th>按钮</th><th>作用</th></tr>
+  <tr><td>断开</td><td>结束会话（会弹确认）</td></tr>
+  <tr><td>键盘</td><td>打开物理键盘输入面板</td></tr>
+  <tr><td>快捷键</td><td>发送组合键面板（Ctrl+C/V、Alt+Tab、Win 等；含 Alt+F4 二次确认）</td></tr>
+  <tr><td>左键</td><td>拖动模式开关：开启后按下即拖选（直接模式用）</td></tr>
+  <tr><td>右键</td><td>右键模式：下一次轻点 = 鼠标右键，用完自动恢复</td></tr>
+  <tr><td>触控板</td><td>触控板精度模式（见第四章）</td></tr>
+  <tr><td>放大镜</td><td>放大镜查看工具：只看不点（见第六章）</td></tr>
+  <tr><td>剪贴板</td><td>把手机剪贴板文字粘贴到远端</td></tr>
+  <tr><td>滚动锁</td><td>仿中键自动滚动（见第七章）</td></tr>
+  <tr><td>音量</td><td>远端声音播放开关 / 音量</td></tr>
+  <tr><td>麦克风</td><td>双向语音（需麦克风权限）</td></tr>
+  <tr><td>显示器</td><td>多显示器切换</td></tr>
+  <tr><td>全屏</td><td>隐藏系统状态栏与控制条，画面最大化；从顶部下拉可唤出窗控条</td></tr>
+</table>
+
+<!-- ══════════════ 九、全屏与窗控条 ══════════════ -->
+<h2 id="s9"><span class="no">9</span>全屏与悬浮窗控条</h2>
+<p>会话页顶部有一条<b>窗控条</b>（键盘、Ctrl/Alt/Win 等修饰键、收起开关），<b>单行横排</b>不遮挡画面：</p>
+<ul style="margin-left:20px" class="sub">
+  <li>点右侧 <b>▾</b> 收起整条，点收起后的把手可再展开。</li>
+  <li>全屏模式下窗控条与控制条自动隐藏，顶部下拉唤出。</li>
+</ul>
+
+<!-- ══════════════ 十、关于 ══════════════ -->
+<h2 id="s10"><span class="no">10</span>关于、联系与备案信息</h2>
+<p>首页进入「关于」页：</p>
+<ul style="margin-left:20px" class="sub">
+  <li>出品方：杭州钮赢科技有限公司（HANGZHOU NEW WIN INNOVATION TECH. CO., LTD）</li>
+  <li>邮箱：youtuhe@hznewinnovation.com（点击可复制）</li>
+  <li>微信：heyoutu · 官网：www.chinanewinnovation.com（点击可复制）</li>
+  <li>备案号：<b>浙ICP备2026065819号-3A</b>（点击可复制）</li>
+</ul>
+
+<!-- ══════════════ 十一、FAQ ══════════════ -->
+<h2 id="s11"><span class="no">11</span>常见问题</h2>
+<div class="card">
+  <b>Q1：触控板模式下点不到目标？</b>
+  <p class="sub">滑动是半速精调——先用大幅滑动把蓝点“甩”到目标附近，再放慢速度逐像素逼近，最后轻点。点的是<b>蓝点位置</b>，不是手指位置。</p>
+  <b>Q2：细滚动条拖不动 / 拖歪？</b>
+  <p class="sub">首选滚动锁（第七章）；或触控板模式下滑到滚动条上长按武装——右缘吸附会自动锁死 X 方向，只走垂直。</p>
+  <b>Q3：放大看小字用什么？</b>
+  <p class="sub">控制条「放大镜」查看工具，只看不点；需要边看边点就用拖选放大镜（圈里蓝线即落点）。</p>
+  <b>Q4：滚动锁忘了退，下次连接第一下点出个新标签页？</b>
+  <p class="sub">那是残留的中键。养成习惯：滚动完轻点画布退出；App 侧断开连接时也会自动复位。</p>
+  <b>Q5：画面放大后拖动变成移动画面了？</b>
+  <p class="sub">放大态（zoom &gt; 1）单指拖动固定为平移视口。双指捏回 1:1 后再拖选。</p>
+  <b>Q6：模拟器里能跑吗？</b>
+  <p class="sub">不能。安装包仅含 arm64 核心，需真机（HarmonyOS）运行。</p>
+</div>
+
+<footer>
+  RDLink 用户操作手册 · 对应版本 0.4.99 · 杭州钮赢科技有限公司 · 浙ICP备2026065819号-3A
+</footer>
+
+</div>
+</body>
+</html>

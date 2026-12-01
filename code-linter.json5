@@ -1,0 +1,49 @@
+{
+  /*
+   * DevEco Code Linter 配置（`devecocli check lint` / IDE 的 Code Linter 共用）。
+   *
+   * 为什么这个文件对本项目特别重要：
+   *   ruleSet 里的 @security/* 规则会拦截**不安全的密码学用法**，
+   *   而本工程恰好用 HUKS 做令牌加密（AES-256-GCM）、用 SHA-256 做密钥派生。
+   *   换句话说这些规则是"加密实现别写歪"的自动化看门人 —— 属于 PRD §6 安全要求
+   *   里可以被工具强制、而不必只靠人工 review 的那一部分。
+   *
+   * 与本地离线校验的分工：
+   *   scripts/check-imports.js / check-contracts.js / check-csv-arity.js 是"无 SDK 也能跑"的替代品；
+   *   本文件只有在 DevEco Studio / CLT 就位后才生效。两者互补，不重复。
+   */
+  "files": [
+    "**/*.ets"
+  ],
+  "ignore": [
+    "**/src/ohosTest/**/*",
+    "**/src/test/**/*",
+    "**/src/mock/**/*",
+    "**/node_modules/**/*",
+    "**/oh_modules/**/*",
+    "**/build/**/*",
+    "**/.preview/**/*"
+  ],
+  "ruleSet": [
+    "plugin:@performance/recommended",
+    "plugin:@typescript-eslint/recommended"
+  ],
+  "rules": {
+    /* 不安全算法族：一律 error。当前实现走 HUKS AES-256-GCM，不应触发。 */
+    "@security/no-unsafe-aes": "error",
+    "@security/no-unsafe-3des": "error",
+    /* 不安全的哈希/摘要（如 MD5、SHA-1）：本工程用的是 SHA-256，不应触发。 */
+    "@security/no-unsafe-hash": "error",
+    /* 消息认证码（如 HMAC-MD5）。 */
+    "@security/no-unsafe-mac": "warn",
+    /* 密钥交换 / 非对称算法弱用法。 */
+    "@security/no-unsafe-dh": "error",
+    "@security/no-unsafe-dsa": "error",
+    "@security/no-unsafe-ecdsa": "error",
+    "@security/no-unsafe-rsa-encrypt": "error",
+    "@security/no-unsafe-rsa-sign": "error",
+    "@security/no-unsafe-rsa-key": "error",
+    "@security/no-unsafe-dsa-key": "error",
+    "@security/no-unsafe-dh-key": "error"
+  }
+}

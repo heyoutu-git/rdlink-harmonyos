@@ -1,0 +1,105 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "EntryAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:app_icon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        /*
+         * FR-07-2：会话进行中申请长时任务，避免退后台被系统挂起。
+         * dataTransfer 对应 backgroundTaskManager.BackgroundMode.DATA_TRANSFER。
+         *
+         * ⚠️ R-05 已知约束：
+         *   · 同一 UIAbility 同时只能有 1 个长时任务；
+         *   · DATA_TRANSFER 若进度长时间（>10 分钟）不更新会被系统取消
+         *     → 会话期必须持续上报进度（本工程在 SessionServiceImpl 中按 5 分钟打点）；
+         *   · 业务类型与申请不符会被挂起 → 结束会话必须主动调用 stopBackgroundRunning()。
+         */
+        "backgroundModes": [
+          "dataTransfer",
+          "audioPlayback",
+          "audioRecording"
+        ],
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ]
+      }
+    ],
+    /*
+     * 权限最小化（FR-07-1）。
+     *
+     * 刻意不申请的权限及原因：
+     *   · ohos.permission.READ_PASTEBOARD —— 属受限权限，三方应用无法申请。
+     *     剪贴板「读」必须走安全控件 PasteButton（用户点击即视为授权），
+     *     「写」走 pasteboard.setData 无需权限。见 view/SecurityPasteButton.ets。
+     *   · ohos.permission.READ_MEDIA / WRITE_MEDIA —— 文件导入导出走
+     *     @ohos.file.picker 的系统选择器，由用户授出临时 URI，无需声明。
+     *   · ohos.permission.MANAGE_EXTERNAL_STORAGE —— 无必要，禁止申请。
+     */
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET",
+        "reason": "$string:perm_internet_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO",
+        "reason": "$string:perm_netinfo_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.KEEP_BACKGROUND_RUNNING",
+        "reason": "$string:perm_keeplive_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
+        }
+      },
+      {
+        "name": "ohos.permission.MICROPHONE",
+        "reason": "$string:perm_mic_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
+        }
+      }
+    ]
+  }
+}

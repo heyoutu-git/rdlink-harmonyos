@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "RDLink HarmonyOS 主模块（HAP）",
+  "main": "",
+  "author": "RDLink",
+  "license": "AGPL-3.0-only",
+  "dependencies": {}
+}

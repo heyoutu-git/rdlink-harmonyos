@@ -1,0 +1,43 @@
+{
+  "apiType": "stageMode",
+  "buildOption": {
+    /*
+     * NAPI 桥（libentry.so）由 CMake 构建。
+     * abiFilters 仅保留 arm64-v8a：
+     *   - HarmonyOS NEXT 真机为 arm64，无需 32 位产物；
+     *   - 鸿蒙模拟器为 x86_64，如需在模拟器调试请临时加入 "x86_64"
+     *     （但预编译的 librustdesk_core.a 若无 x86_64 版本，模拟器仍不可用，见 docs/M0-verification.md）。
+     */
+    "externalNativeOptions": {
+      "path": "./src/main/cpp/CMakeLists.txt",
+      "arguments": "",
+      "cppFlags": "",
+      "abiFilters": [
+        "arm64-v8a"
+      ]
+    }
+  },
+  "buildOptionSet": [
+    {
+      "name": "release",
+      "arkOptions": {
+        "obfuscation": {
+          "ruleOptions": {
+            "enable": true,
+            "files": [
+              "./obfuscation-rules.txt"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "targets": [
+    {
+      "name": "default"
+    },
+    {
+      "name": "ohosTest"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# 仓库内统一按文本处理、提交为 LF；Windows 检出时仍保留 CRLF 的批处理除外。
+* text=auto eol=lf
+
+# ── Windows 脚本：必须 CRLF，否则 cmd/powershell 解析异常 ──
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# ── 明确保持 LF 的脚本（bash / python / C / C++）────────────
+*.sh text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+
+# ── 二进制资源：禁止行尾转换 ───────────────────────────────
+*.so binary
+*.a binary
+*.dll binary
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.mp4 binary
+*.zip binary

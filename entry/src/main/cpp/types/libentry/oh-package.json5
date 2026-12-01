@@ -1,0 +1,6 @@
+{
+  "name": "libentry.so",
+  "types": "./index.d.ts",
+  "version": "1.0.0",
+  "description": "RDLink NAPI 桥（Rust 核心 C ABI 封装）"
+}

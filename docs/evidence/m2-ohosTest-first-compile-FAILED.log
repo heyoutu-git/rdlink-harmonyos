@@ -1,0 +1,98 @@
+Ensure the project source is trustworthy before proceeding.
+
+[ohpm install] Running...
+[32minstall completed in 0s 782ms[39m
+
+[hvigor sync] Skipped (configurations unchanged)
+
+[hvigor build] Running...
+> hvigor [32mhvigor client: Starting hvigor daemon.[39m
+> hvigor [33mWARN: hvigor client: Failed to start hvigor daemon. The build will be started in no-daemon mode.[39m
+> hvigor [33mWARN: hvigor client: This should be an error while initializing hvigor daemon.[39m
+> hvigor [33mWARN: A log of daemon process can be found in: C:\Users\ABC\.hvigor\daemon\log\6.26.4\daemon-17144.log[39m
+> hvigor [33mWARN: hvigor client: Failed to find or create an available daemon. Build will be executed in no-daemon mode.[39m
+> hvigor [32mFinished :entry:ohosTest@PreBuild... after 845 ms [39m
+> hvigor [32mFinished :entry:ohosTest@CreateModuleInfo... after 4 ms [39m
+> hvigor [32mFinished :entry:ohosTest@GenerateMetadata... after 11 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ConfigureCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:ohosTest@MergeProfile... after 15 ms [39m
+> hvigor [32mFinished :entry:ohosTest@CreateBuildProfile... after 6 ms [39m
+> hvigor [32mFinished :entry:ohosTest@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:ohosTest@GeneratePkgContextInfo... after 92 ms [39m
+> hvigor [32mFinished :entry:ohosTest@GeneratePkgSdkInfo... after 56 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessIntegratedHsp... after 3 ms [39m
+> hvigor [32mFinished :entry:ohosTest@BuildNativeWithCmake... after 1 ms [39m
+> hvigor [32mFinished :entry:ohosTest@MakePackInfo... after 28 ms [39m
+> hvigor [32mFinished :entry:ohosTest@SyscapTransform... after 4 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessProfile... after 3 s 3 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessRouterMap... after 12 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessShareConfig... after 8 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessStartupConfig... after 6 ms [39m
+> hvigor [32mFinished :entry:ohosTest@BuildNativeWithNinja... after 4 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessResource... after 24 ms [39m
+> hvigor [32mFinished :entry:ohosTest@GenerateLoaderJson... after 113 ms [39m
+> hvigor [32mFinished :entry:ohosTest@ProcessLibs... after 62 ms [39m
+> hvigor [33mWARN: Warning: 'start_window_background' conflict, first declared.
+at D:\WorkBuddy\RemoteConnection\rdlink-harmonyos\entry\src\ohosTest\resources\base\element\color.json
+but declared again.
+at D:\WorkBuddy\RemoteConnection\rdlink-harmonyos\entry\src\main\resources\base\element\color.json
+[39m
+> hvigor [32mFinished :entry:ohosTest@CompileResource... after 3 s 51 ms [39m
+> hvigor [32mFinished :entry:ohosTest@DoNativeStrip... after 9 ms [39m
+> hvigor [32mFinished :entry:ohosTest@OhosTestBuildJS... after 18 ms [39m
+> hvigor [32mFinished :entry:ohosTest@CacheNativeLibs... after 90 ms [39m
+> hvigor [91mERROR: Failed :entry:ohosTest@OhosTestCompileArkTS... [39m
+> hvigor [33mWARN: 
+[33m1 WARN: [33m[33mArkTS:WARN: For details about ArkTS syntax errors, see FAQs[39m[39m[39m
+> hvigor [91mERROR: ArkTS Compiler Error
+[31m1 ERROR: [31m10605043 ArkTS Compiler Error
+[31mError Message: Array literals must contain elements of only inferrable types (arkts-no-noninferrable-arr-literals) At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/test/AuditService.test.ets:99:36
+[31m[39m
+[39m
+[31m2 ERROR: [31m10605038 ArkTS Compiler Error
+[31mError Message: Object literal must correspond to some explicitly declared class or interface (arkts-no-untyped-obj-literals) At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/test/AuditService.test.ets:99:37
+[31m[39m
+[39m
+[31m3 ERROR: [31m10505001 ArkTS Compiler Error
+[31mError Message: Property 'lastThrownMessage' does not exist on type 'ScriptedHttp'. Did you mean 'throwMessage'? At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/mock/EnvFakes.ets:300:12
+[31m[39m
+[39m
+[31m4 ERROR: [31m10505001 ArkTS Compiler Error
+[31mError Message: Property 'lastThrownMessage' does not exist on type 'ScriptedHttp'. Did you mean 'throwMessage'? At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/mock/EnvFakes.ets:301:28
+[31m[39m
+[39m
+[31m5 ERROR: [31m10505001 ArkTS Compiler Error
+[31mError Message: Property 'lastThrownMessage' does not exist on type 'ScriptedHttp'. At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/test/MockSanity.test.ets:154:19
+[31m[39m
+[39m
+[31m6 ERROR: [31m10605999 ArkTS Compiler Error
+[31mError Message: Importing ArkTS files in JS and TS files is forbidden. At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/testrunner/OpenHarmonyTestRunner.ts:16:24
+[31m[39m
+[39m
+[31m7 ERROR: [31m10605999 ArkTS Compiler Error
+[31mError Message: Importing ArkTS files in JS and TS files is forbidden. At File: D:/WorkBuddy/RemoteConnection/rdlink-harmonyos/entry/src/ohosTest/ets/testrunner/OpenHarmonyTestRunner.ts:17:23
+[31m[39m
+[39m
+[31mCOMPILE RESULT:FAIL {ERROR:8 WARN:1}[39m
+
+[31m* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+[39m
+[31m
+FAILURE: Build completed with 1 failure.[31m[39m
+[31m
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task 'ohosTest@OhosTestCompileArkTS'.
+  > Compilation error. See log for more details
+
+[31m* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --debug option to get more log output.
+[31m[39m
+[31m================================================================================[31m[39m
+> hvigor [91mERROR: BUILD FAILED in 1 min 10 s 17 ms [39m
+
+25 tasks in total: 25 executed, 0 up-to-date

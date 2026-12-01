@@ -1,0 +1,59 @@
+/*
+ * ohosTest 模块描述。
+ *
+ * 与 main 模块的关系：本模块只在执行 `hvigorw ohosTest`（连接真机后）时构建，
+ * 不参与正式 HAP 打包 —— 因此这里的 `type` 是 feature 而不是 entry。
+ *
+ * 为什么测试模块要自带一个 UIAbility：
+ *   Hypium 用例需要跑在一个有 UI 上下文的进程里（部分接口依赖 AbilityContext）。
+ *   TestAbility 就是这个"宿主"，**同时也是用例的起跑点**（onCreate 里调
+ *   Hypium.hypiumTest）；testrunner/OpenHarmonyTestRunner 只负责把 TestAbility 拉起来。
+ *
+ * ⚠️ runner 必须是 `.ets` 而不是 `.ts`：ohosTest 编译单元里 `.ts` 属 JS/TS 侧，
+ *   import ArkTS 声明（@kit.*）会直接编译失败（10605999）。
+ *   旧版 DevEco 模板用 `.ts`，照抄到 26.0.0.821 会挂 —— 本工程踩过。
+ *
+ * ⚠️ 首次在 DevEco 中运行时若报 "test runner not found"：
+ *   本工程按**约定路径**放置测试驱动（ets/testrunner/OpenHarmonyTestRunner.ets，
+ *   与 DevEco 新建工程一致），hvigor 会自动发现它。
+ *   若你的 DevEco 版本要求显式声明，可在下面 module 对象里补一行：
+ *     "testRunner": { "name": "OpenHarmonyTestRunner", "srcPath": "ets/testrunner" }
+ *   这是唯一可能因版本差异需要调整的字段，其余结构均为标准模板。
+ */
+{
+  "module": {
+    "name": "entry_test",
+    "type": "feature",
+    "description": "$string:module_test_desc",
+    "mainElement": "TestAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:test_pages",
+    "abilities": [
+      {
+        "name": "TestAbility",
+        "srcEntry": "./ets/testability/TestAbility.ets",
+        "description": "$string:TestAbility_desc",
+        "icon": "$media:app_icon",
+        "label": "$string:TestAbility_label",
+        "exported": true,
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

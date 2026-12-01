@@ -1,0 +1,36 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#0B1F3A"
+    },
+    {
+      "name": "brand_primary",
+      "value": "#1B6BFF"
+    },
+    {
+      "name": "brand_bg",
+      "value": "#0B1F3A"
+    },
+    {
+      "name": "text_primary",
+      "value": "#E6EDF7"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#8FA3BF"
+    },
+    {
+      "name": "state_ok",
+      "value": "#2BA471"
+    },
+    {
+      "name": "state_warn",
+      "value": "#E8A33D"
+    },
+    {
+      "name": "state_error",
+      "value": "#D9534F"
+    }
+  ]
+}

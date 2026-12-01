@@ -1,0 +1,11 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "RDLink 远程桌面客户端" },
+    { "name": "EntryAbility_desc", "value": "RDLink 远程桌面" },
+    { "name": "EntryAbility_label", "value": "RDLink远程控制软件" },
+    { "name": "perm_internet_reason", "value": "用于连接你自行搭建的 ID/中继服务器并传输远程桌面画面" },
+    { "name": "perm_netinfo_reason", "value": "用于识别当前网络类型，在网络切换时自动重连" },
+    { "name": "perm_keeplive_reason", "value": "远程会话进行中保持后台运行，避免切到后台时连接被挂起" },
+    { "name": "perm_mic_reason", "value": "开启双向语音时采集麦克风声音发送给远端设备" }
+  ]
+}

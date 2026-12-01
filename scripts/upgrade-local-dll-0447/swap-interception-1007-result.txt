@@ -1,0 +1,37 @@
+=== swap-interception-1007 run at 2026/10/07 周三 18:18:08.89 ===
+
+[1/7] verify staged files exist
+2026/10/07  16:55        45,926,912 librustdesk.dll
+
+[2/7] backup current dll
+已复制         1 个文件。
+
+[3/7] stop service and processes
+.
+RustDesk Service 服务已成功停止。
+
+成功: 已终止进程 "rustdesk.exe"，其 PID 为 14996。
+done
+
+[4/7] copy new librustdesk.dll + interception-x64.dll
+已复制         1 个文件。
+已复制         1 个文件。
+
+[5/7] start service
+RustDesk Service 服务正在启动 .
+RustDesk Service 服务已经启动成功。
+
+
+[6/7] start GUI
+
+[7/7] verify
+MD5 的 E:\RustDesk\librustdesk.dll 哈希:
+eb3545922da44205cc7ffc5c9767a5e2
+CertUtil: -hashfile 命令成功完成。
+MD5 的 E:\RustDesk\interception-x64.dll 哈希:
+fe8b2a022297aa36a3546391221f635a
+CertUtil: -hashfile 命令成功完成。
+2026/10/07  16:55        45,926,912 librustdesk.dll
+2026/10/07  14:09            11,264 interception-x64.dll
+
+=== swap-interception-1007 done ===

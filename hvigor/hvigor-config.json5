@@ -1,0 +1,41 @@
+{
+  /*
+   * hvigor 构建引擎配置。
+   *
+   * ⚠️ modelVersion 必须与本机安装的 DevEco Studio / Command Line Tools 版本一致，
+   *    否则 hvigor 同步会直接报 "modelVersion mismatch" 并拒绝构建。
+   *
+   * 当前值对应：DevEco Studio 26.0.0.821（SDK HarmonyOS 26.0.0 / API 26，hvigor 6.26.4）
+   *   —— 与 build-profile.json5 的 compileSdkVersion "26.0.0" 精确匹配；
+   *      compatibleSdkVersion 仍留在 6.0.0(20)，
+   *      以覆盖真机 ALT-AL10（HarmonyOS 6.1.0 / API 23）。
+   *
+   * ⚠️ modelVersion 跟的是 SDK 平台版本（26.0.0），不是 hvigor 版本（6.26.4）。
+   *
+   * 若改装其它版本，需同步修改三处（缺一处就会同步失败）：
+   *   · 本文件 modelVersion
+   *   · 根 oh-package.json5 的 modelVersion
+   *   · 根 build-profile.json5 的 compileSdkVersion / targetSdkVersion / compatibleSdkVersion
+   * 最省事的做法：直接用 DevEco Studio 新建一个空工程，抄它的这四个值。
+   */
+  "modelVersion": "26.0.0",
+  "dependencies": {},
+  "execution": {
+    // "analyze": "normal",             /* 构建分析模式：normal | advanced | ultrafine | false，默认 normal */
+    // "daemon": true,                  /* 守护进程编译，默认 true */
+    // "incremental": true,             /* 增量编译，默认 true */
+    // "parallel": true,                /* 并行编译，默认 true */
+    // "typeCheck": false,              /* 是否开启类型检查，默认 false（开启会显著变慢） */
+    // "optimizationStrategy": "memory" /* memory | performance，默认 memory */
+  },
+  "logging": {
+    // "level": "info"                  /* debug | info | warn | error，默认 info */
+  },
+  "debugging": {
+    // "stacktrace": false              /* 关闭堆栈追踪，默认 false */
+  },
+  "nodeOptions": {
+    // "maxOldSpaceSize": 8192          /* 守护进程 Node 堆上限（MB），默认 8192 */
+    // "exposeGC": true                 /* 允许显式触发 GC，默认 true */
+  }
+}
