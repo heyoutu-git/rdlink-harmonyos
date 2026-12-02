@@ -27,6 +27,18 @@ import {
   SessionReportItem
 } from './model/Dto';
 import { newLoginRecord, newSessionRecord } from './model/Records';
+import type { Peer } from './model/Records';
+import {
+  PEER_ALIAS_MAX,
+  newPeer,
+  normalizeAlias,
+  peerSubtitle,
+  peerTitle,
+  peerWithAlias,
+  peerWithFav,
+  peerWithGroup,
+  toggleFavFlag
+} from './common/PeerBook';
 import { SHORTCUTS } from './model/Shortcuts';
 import { readFileSync } from 'node:fs';
 
@@ -591,6 +603,76 @@ for (const s of SHORTCUTS) {
 // Ctrl+Alt+Del 必须存在且主键是 delete（错写成 del / forwarddelete 会被核心丢弃）
 const cad = SHORTCUTS.find((s) => s.name === 'Ctrl+Alt+Del');
 check('Ctrl+Alt+Del 存在且主键为 delete', cad !== undefined && cad.key === 'delete');
+
+// ─────────────────────────────────────────────────────────────
+// 地址簿（0.5.01）：字段级合并 —— 最易写出"顺手清空别的字段"的 bug
+// ─────────────────────────────────────────────────────────────
+group('地址簿 · peer 字段级合并');
+
+const basePeer: Peer = {
+  peer_id: '123456789',
+  alias: '张三的办公机',
+  hostname: 'WIN-ABCD',
+  platform: 'Windows 11',
+  username: 'zhangsan',
+  password_enc: new Uint8Array([1, 2, 3]),
+  pwd_iv: new Uint8Array([4, 5, 6]),
+  group_id: 7,
+  is_fav: 1,
+  last_connected_at: 1700000000000,
+  created_at: 1600000000000
+};
+
+const favOff = peerWithFav(basePeer, 0);
+check('改收藏态不动备注', favOff.alias === '张三的办公机');
+check('改收藏态不动分组', favOff.group_id === 7);
+check('改收藏态不动主机名/平台/账号', favOff.hostname === 'WIN-ABCD' && favOff.platform === 'Windows 11' && favOff.username === 'zhangsan');
+check('改收藏态不动密码密文与 IV', favOff.password_enc === basePeer.password_enc && favOff.pwd_iv === basePeer.pwd_iv);
+check('改收藏态不动 created_at/last_connected_at', favOff.created_at === 1600000000000 && favOff.last_connected_at === 1700000000000);
+check('收藏态被置为 0', favOff.is_fav === 0);
+check('改收藏态返回新对象（不就地改）', favOff !== basePeer);
+check('原对象收藏态未被就地改写', basePeer.is_fav === 1);
+
+const aliasChanged = peerWithAlias(basePeer, '李四的笔记本');
+check('改备注不动收藏态', aliasChanged.is_fav === 1);
+check('改备注不动分组', aliasChanged.group_id === 7);
+check('改备注值生效', aliasChanged.alias === '李四的笔记本');
+check('改备注返回新对象', aliasChanged !== basePeer);
+check('清空备注（显式 null）可写入', peerWithAlias(basePeer, null).alias === null);
+
+const groupChanged = peerWithGroup(basePeer, 9);
+check('改分组不动备注', groupChanged.alias === '张三的办公机');
+check('改分组不动收藏态', groupChanged.is_fav === 1);
+check('改分组值生效', groupChanged.group_id === 9);
+check('移出分组（null）可写入', peerWithGroup(basePeer, null).group_id === null);
+
+eq('收藏态取反 0→1', toggleFavFlag(0), 1);
+eq('收藏态取反 1→0', toggleFavFlag(1), 0);
+eq('收藏态取反：非 0/1 的脏值按未收藏处理', toggleFavFlag(2), 1);
+
+group('地址簿 · 备注规范化');
+eq('空串归一为 null', normalizeAlias(''), null);
+eq('纯空白归一为 null', normalizeAlias('   \t '), null);
+eq('去首尾空白', normalizeAlias('  张三的机器  '), '张三的机器');
+eq('超长备注截断到上限', normalizeAlias('x'.repeat(200)).length, PEER_ALIAS_MAX);
+eq('未超长备注原样保留', normalizeAlias('abc'), 'abc');
+
+group('地址簿 · 新建记录初始态');
+const np = newPeer('987654321', 1700000000000);
+eq('新记录未收藏', np.is_fav, 0);
+eq('新记录无备注', np.alias, null);
+eq('新记录无分组', np.group_id, null);
+eq('新记录 created_at 取传入值', np.created_at, 1700000000000);
+eq('新记录 peer_id 取传入值', np.peer_id, '987654321');
+check('新记录不含密码明文', np.password_enc === null && np.pwd_iv === null);
+
+group('地址簿 · 列表标题/副标题');
+eq('有备注时标题用备注', peerTitle(basePeer), '张三的办公机');
+eq('无备注有主机名时标题用主机名', peerTitle({ ...basePeer, alias: null }), 'WIN-ABCD');
+eq('都无时标题退回 ID', peerTitle({ ...basePeer, alias: null, hostname: null }), '123456789');
+check('有备注时副标题不再重复主机名', peerSubtitle(basePeer, 1700000000000).indexOf('WIN-ABCD') < 0);
+check('无备注时副标题带主机名', peerSubtitle({ ...basePeer, alias: null }, 1700000000000).indexOf('WIN-ABCD') >= 0);
+check('副标题含平台与账号', peerSubtitle(basePeer, 1700000000000).indexOf('Windows 11') >= 0 && peerSubtitle(basePeer, 1700000000000).indexOf('zhangsan') >= 0);
 
 // ─────────────────────────────────────────────────────────────
 console.log(`\n${'='.repeat(56)}`);

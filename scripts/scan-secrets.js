@@ -31,6 +31,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const argv = process.argv.slice(2);
@@ -261,8 +262,49 @@ function walk(dir, out) {
   return out;
 }
 
+/**
+ * 收集**待提交**的文件清单。
+ *
+ * 为什么不用全工程 walk：本脚本是"提交门禁"，判定的对象是**要进仓库的内容**。
+ * 而工程目录里散落着大量被 gitignore 的本地诊断转储（hilog-*.txt / diag-*.txt /
+ * crash-hilog.txt，单文件可到 80MB），它们里必然含真实 IP 与 JWT —— 那是**排障现场**，
+ * 不是待发布内容。把它们算进门禁，会让门禁永远红；久而久之没人再看它的输出，
+ * 真命中时也被人顺手忽略 —— 那才是真正的风险（狼来了效应）。
+ *
+ * 口径：`git ls-files -c -o --exclude-standard`
+ *   -c 已跟踪文件 + -o 未跟踪但**未被 ignore** 的文件（= 下次 commit 的内容）
+ *
+ * git 不可用时退回全工程 walk（保持旧行为，不让脚本失能）。
+ */
+function collectFiles() {
+  try {
+    const r = spawnSync('git', ['ls-files', '-c', '-o', '--exclude-standard', '-z'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024
+    });
+    if (r.status === 0 && typeof r.stdout === 'string' && r.stdout.length > 0) {
+      const out = [];
+      for (const rel of r.stdout.split('\0')) {
+        if (!rel) continue;
+        const base = path.basename(rel);
+        if (SKIP_FILES.has(base)) continue;
+        const ext = path.extname(base).toLowerCase();
+        const dotfile = base.startsWith('.');
+        if (ext === '' && !dotfile) continue;
+        if (!TEXT_EXT.has(ext) && !dotfile) continue;
+        out.push(path.join(ROOT, rel));
+      }
+      return out;
+    }
+  } catch (e) {
+    // git 不可用 → 退回 walk
+  }
+  return walk(ROOT, []);
+}
+
 function main() {
-  const files = walk(ROOT, []);
+  const files = collectFiles();
   const findings = [];
 
   for (const f of files) {

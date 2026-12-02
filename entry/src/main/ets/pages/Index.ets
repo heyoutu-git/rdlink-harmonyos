@@ -21,12 +21,20 @@ import { ServiceLocator } from '../service/ServiceLocator';
 import { defaultSessionQuery } from '../service/contract/ServiceTypes';
 import type { SessionQuery, SvcStatus } from '../service/contract/ServiceTypes';
 import { LinkType, RegisterState } from '../model/Enums';
-import type { SessionRecord } from '../model/Records';
+import type { Peer, SessionRecord } from '../model/Records';
 import { AppMeta } from '../common/Constants';
 import { relativeTime } from '../common/Time';
 import { platformIcon, peerListTitle } from '../common/Platform';
 import { svcErrText } from '../common/ServiceErr';
 import { toAppError } from '../model/Types';
+import {
+  PEER_FAV_LIMIT,
+  newPeer,
+  normalizeAlias,
+  peerWithAlias,
+  peerWithFav,
+  toggleFavFlag
+} from '../common/PeerBook';
 
 import { EmptyHint } from '../view/EmptyHint';
 import { SecurityPasteButton } from '../view/SecurityPasteButton';
@@ -46,16 +54,27 @@ const KEY_PENDING_PEER_PWD: string = 'rdlink.pending_peer_pwd';
 /** 首页展示的最近连接条数（0.4.24：5 → 8，对齐桌面端最近列表的容量感） */
 const RECENT_LIMIT: number = 8;
 
-// ── 收藏设备（0.4.66）──────────────────────────────────────────
-/** 收藏独立 preferences 文件：与隐私门禁同款做法，轻量 JSON 数组，不动库表 */
+// ── 收藏设备（0.4.66 起，0.5.01 改为统一存 peer 表）──────────────────
+/**
+ * ⚠️ 0.5.01 存储归一（用户反馈："连接页点了收藏，地址簿里看不到"）
+ *
+ * 历史上收藏有**两套互不相通的存储**：
+ *   · 连接页星标 → preferences `rdlink_favorites`（纯 ID 数组）
+ *   · 地址簿星标 → SQLite `peer.is_fav`
+ * 地址簿的「收藏」页签只读 `peer.is_fav`，而 peer 表只有手工添加过的设备
+ * 才有记录 —— 于是连接页收藏的设备在地址簿里**永远不会出现**。
+ *
+ * 现在的唯一事实来源 = **peer 表**。preferences 里的旧收藏只做**一次性迁移**
+ * （migrateLegacyFavs），迁完即清空，之后不再读。
+ */
 const FAV_STORE: string = 'rdlink_favorites';
 const KEY_FAVS: string = 'favorites.v1';
-/** 收藏上限：防列表无限膨胀（超限提示，不静默丢弃） */
-const FAV_LIMIT: number = 16;
 
-/** 收藏设备的展示信息（对端 ID + 从本地留痕解析出的主机名/平台） */
+/** 收藏设备的展示信息（对端 ID + 备注 + 从本地留痕解析出的主机名/平台） */
 interface FavDeviceInfo {
   peerId: string;
+  /** 地址簿备注（alias）；为空表示没起过备注 */
+  alias: string | null;
   /** 最近一次会话留痕里的受控主机名；查不到为 null（只显示 ID） */
   hostname: string | null;
   platform: string | null;
@@ -125,11 +144,15 @@ struct Index {
   @State regErr: string = '';
   @State regAt: number = 0;
   @State recent: SessionRecord[] = [];
-  /** 收藏的对端 ID 列表（保序 = 收藏先后序）；持久化见 loadFavorites/persistFavorites */
+  /** 收藏的对端 ID 列表（保序 = 收藏先后序）；**唯一事实来源 = peer 表**（0.5.01） */
   @State favs: string[] = [];
   /** 收藏设备的展示信息（favs 变化后由 resolveFavInfos 重算） */
   @State favInfos: FavDeviceInfo[] = [];
   private favStore: preferences.Preferences | null = null;
+  /** 地址簿备注（alias）：随「添加到地址簿」一起写入，用于区分是哪位的设备 */
+  @State peerRemark: string = '';
+  /** 已加入地址簿的对端 ID（避免重复添加时反复提示） */
+  @State inBook: string[] = [];
   @State busy: boolean = false;
   private statusBound: boolean = false;
   /** startApp 已执行标记：onPageShow 据此判断可以安全刷新（门禁通过前不触发任何查询） */
@@ -289,81 +312,201 @@ struct Index {
   }
 
   /**
-   * 读收藏列表（0.4.66）：preferences JSON 数组，保序。
-   * 读失败（文件损坏/IO 异常）按空列表继续——收藏是便利功能，不能挡主流程。
+   * 读收藏列表（0.5.01）：**唯一事实来源 = peer 表的 is_fav=1**。
+   *
+   * 旧实现读 preferences（`rdlink_favorites`）—— 那套数据与地址簿完全不通，
+   * 是"连接页收藏了、地址簿看不到"的根因。现在统一到 peer 表。
+   *
+   * 读失败（库未就绪/IO 异常）按空列表继续 —— 收藏是便利功能，不能挡主流程。
    */
   private async loadFavorites(): Promise<void> {
     try {
-      if (this.favStore === null) {
-        const opt: preferences.Options = { name: FAV_STORE };
-        this.favStore = await preferences.getPreferences(getContext(this), opt);
+      await this.migrateLegacyFavs();
+      const peers: Peer[] = await ServiceLocator.store().listPeers();
+      const ids: string[] = [];
+      const book: string[] = [];
+      for (const p of peers) {
+        book.push(p.peer_id);
+        if (p.is_fav === 1) {
+          ids.push(p.peer_id);
+        }
       }
-      const raw = await this.favStore.get(KEY_FAVS, '[]');
-      this.favs = JSON.parse(raw as string) as string[];
-      await this.resolveFavInfos();
+      this.inBook = book;
+      this.favs = ids;
+      await this.resolveFavInfos(peers);
     } catch (e) {
       ServiceLocator.log().warn(`读取收藏失败: ${toAppError(e).message}`, 'Index');
     }
   }
 
   /**
-   * 收藏展示信息解析：优先命中「最近连接」缓存（免查库）；未命中的 ID 逐个
-   * 查留痕表取最近一条记录的 hostname/平台。查不到就只显示 ID（不阻塞渲染）。
+   * 旧 preferences 收藏 → peer 表的**一次性迁移**（0.5.01）。
+   *
+   * 迁完即把 preferences 置空：否则用户后来在地址簿取消收藏时，
+   * 下次启动迁移会把它"复活"，造成"取消不掉"的幽灵收藏。
+   *
+   * 迁移只补 `is_fav=1`，**不碰已有备注/分组** —— 已在 peer 表里的设备
+   * 只更新收藏态，其余字段原样带回（upsert 是整行替换语义）。
    */
-  private async resolveFavInfos(): Promise<void> {
-    const infos: FavDeviceInfo[] = [];
-    for (const pid of this.favs) {
-      let hostname: string | null = null;
-      let platform: string | null = null;
-      const hit = this.recent.find((r: SessionRecord): boolean => r.controlled_id === pid);
-      if (hit !== undefined) {
-        hostname = hit.controlled_hostname;
-        platform = hit.controlled_platform;
-      } else {
-        try {
-          const q: SessionQuery = defaultSessionQuery();
-          q.controlledId = pid;
-          q.limit = 1;
-          const page = await ServiceLocator.audit().querySessions(q);
-          if (page.items.length > 0) {
-            hostname = page.items[0].controlled_hostname;
-            platform = page.items[0].controlled_platform;
-          }
-        } catch (e) {
-          // 单个 ID 查询失败只影响该行展示，继续解析其余收藏
-        }
-      }
-      infos.push({ peerId: pid, hostname: hostname, platform: platform });
-    }
-    this.favInfos = infos;
-  }
-
-  /** 收藏/取消收藏（0.4.66）：内存态先改再持久化；超限拒绝并提示。 */
-  private async toggleFavorite(peerId: string): Promise<void> {
-    const idx: number = this.favs.indexOf(peerId);
-    if (idx >= 0) {
-      this.favs.splice(idx, 1);
-      promptAction.showToast({ message: '已取消收藏', duration: 1500 });
-    } else {
-      if (this.favs.length >= FAV_LIMIT) {
-        promptAction.showToast({ message: `收藏已满（上限 ${FAV_LIMIT} 台），请先取消一些`, duration: 2200 });
-        return;
-      }
-      this.favs.push(peerId);
-      promptAction.showToast({ message: '已收藏，可在「收藏设备」一键连接', duration: 1800 });
-    }
-    this.favs = this.favs.slice(); // 重新赋值触发 @State 刷新（星标即时变色）
+  private async migrateLegacyFavs(): Promise<void> {
     try {
       if (this.favStore === null) {
         const opt: preferences.Options = { name: FAV_STORE };
         this.favStore = await preferences.getPreferences(getContext(this), opt);
       }
-      await this.favStore.put(KEY_FAVS, JSON.stringify(this.favs));
+      const raw = await this.favStore.get(KEY_FAVS, '[]');
+      const legacy: string[] = JSON.parse(raw as string) as string[];
+      if (legacy.length === 0) {
+        return;
+      }
+      const peers: Peer[] = await ServiceLocator.store().listPeers();
+      let migrated: number = 0;
+      for (const pid of legacy) {
+        const id: string = pid.trim();
+        if (id.length === 0) {
+          continue;
+        }
+        const hit = peers.find((p: Peer): boolean => p.peer_id === id);
+        if (hit !== undefined) {
+          // 已在地址簿：仅在未收藏时补上收藏态，其余字段原样带回
+          if (hit.is_fav !== 1) {
+            await ServiceLocator.store().upsertPeer(peerWithFav(hit, 1));
+            migrated++;
+          }
+        } else {
+          await ServiceLocator.store().upsertPeer(peerWithFav(newPeer(id, ServiceLocator.nowMs()), 1));
+          migrated++;
+        }
+      }
+      await this.favStore.put(KEY_FAVS, '[]');
       await this.favStore.flush();
+      if (migrated > 0) {
+        ServiceLocator.log().info(`已迁移 ${migrated} 条旧收藏到地址簿`, 'Index');
+      }
     } catch (e) {
-      ServiceLocator.log().warn(`保存收藏失败: ${toAppError(e).message}`, 'Index');
+      // 迁移失败不阻塞主流程：收藏只是便利功能
+      ServiceLocator.log().warn(`迁移旧收藏失败: ${toAppError(e).message}`, 'Index');
     }
-    await this.resolveFavInfos();
+  }
+
+  /**
+   * 收藏展示信息解析：优先用 peer 表里的备注/主机名；主机名为空时回查
+   * 「最近连接」缓存（免查库）与留痕表补齐。查不到就只显示 ID（不阻塞渲染）。
+   */
+  private async resolveFavInfos(peers: Peer[]): Promise<void> {
+    const infos: FavDeviceInfo[] = [];
+    for (const pid of this.favs) {
+      let alias: string | null = null;
+      let hostname: string | null = null;
+      let platform: string | null = null;
+      const peer = peers.find((p: Peer): boolean => p.peer_id === pid);
+      if (peer !== undefined) {
+        alias = peer.alias;
+        hostname = peer.hostname;
+        platform = peer.platform;
+      }
+      if (hostname === null || hostname.length === 0) {
+        const hit = this.recent.find((r: SessionRecord): boolean => r.controlled_id === pid);
+        if (hit !== undefined) {
+          hostname = hit.controlled_hostname;
+          platform = hit.controlled_platform;
+        } else {
+          try {
+            const q: SessionQuery = defaultSessionQuery();
+            q.controlledId = pid;
+            q.limit = 1;
+            const page = await ServiceLocator.audit().querySessions(q);
+            if (page.items.length > 0) {
+              hostname = page.items[0].controlled_hostname;
+              platform = page.items[0].controlled_platform;
+            }
+          } catch (e) {
+            // 单个 ID 查询失败只影响该行展示，继续解析其余收藏
+          }
+        }
+      }
+      infos.push({ peerId: pid, alias: alias, hostname: hostname, platform: platform });
+    }
+    this.favInfos = infos;
+  }
+
+  /**
+   * 收藏/取消收藏（0.5.01）：**写 peer 表**（is_fav 字段）。
+   *
+   * 与旧实现的差异：
+   *   · 不再写 preferences —— 那套数据地址簿看不见；
+   *   · 设备不在地址簿时，收藏会自动把它**建档**（is_fav=1），
+   *     这样"连接页收藏的设备"在地址簿「收藏」页签里立刻可见；
+   *   · 已有备注/分组在取消→再收藏的过程中原样保留。
+   */
+  private async toggleFavorite(peerId: string): Promise<void> {
+    const id: string = peerId.trim();
+    if (id.length === 0) {
+      return;
+    }
+    try {
+      const peers: Peer[] = await ServiceLocator.store().listPeers();
+      const hit = peers.find((p: Peer): boolean => p.peer_id === id);
+      const wasFav: boolean = hit !== undefined && hit.is_fav === 1;
+      if (!wasFav && this.favs.length >= PEER_FAV_LIMIT) {
+        promptAction.showToast({
+          message: `收藏已满（上限 ${PEER_FAV_LIMIT} 台），请先取消一些`,
+          duration: 2200
+        });
+        return;
+      }
+      if (hit !== undefined) {
+        await ServiceLocator.store().upsertPeer(peerWithFav(hit, toggleFavFlag(hit.is_fav)));
+      } else {
+        // 未建档：收藏即建档（别名留空，之后可在地址簿补备注）
+        await ServiceLocator.store().upsertPeer(peerWithFav(newPeer(id, ServiceLocator.nowMs()), 1));
+      }
+      promptAction.showToast({
+        message: wasFav ? '已取消收藏' : '已收藏，地址簿「收藏」里也能看到',
+        duration: 1800
+      });
+      await this.loadFavorites();
+    } catch (e) {
+      promptAction.showToast({ message: toAppError(e).message, duration: 2500 });
+    }
+  }
+
+  /**
+   * 「添加到地址簿」（0.5.01，用户需求：连接页能直接加进通讯录 + 写备注）。
+   *
+   * 语义：
+   *   · ID 为空 → 提示，不写库；
+   *   · 已存在 → **只更新备注**（备注为空则保留原备注，不清空），并提示已存在；
+   *   · 不存在 → 建档（未收藏、未分组），备注取输入框内容。
+   */
+  private async addToAddressBook(): Promise<void> {
+    const id: string = this.peerId.trim();
+    if (id.length === 0) {
+      promptAction.showToast({ message: '请先填写对端 ID', duration: 2000 });
+      return;
+    }
+    try {
+      const alias: string | null = normalizeAlias(this.peerRemark);
+      const peers: Peer[] = await ServiceLocator.store().listPeers();
+      const hit = peers.find((p: Peer): boolean => p.peer_id === id);
+      if (hit !== undefined) {
+        if (alias !== null) {
+          await ServiceLocator.store().upsertPeer(peerWithAlias(hit, alias));
+        }
+        promptAction.showToast({
+          message: alias !== null ? '已更新该设备的备注' : '该设备已在地址簿中',
+          duration: 1800
+        });
+      } else {
+        const p: Peer = newPeer(id, ServiceLocator.nowMs());
+        await ServiceLocator.store().upsertPeer(alias !== null ? peerWithAlias(p, alias) : p);
+        promptAction.showToast({ message: '已添加到地址簿', duration: 1600 });
+      }
+      this.peerRemark = '';
+      await this.loadFavorites();
+    } catch (e) {
+      promptAction.showToast({ message: toAppError(e).message, duration: 2500 });
+    }
   }
 
   /** 从收藏/最近列表发起连接：与手输 ID 同一条 connect() 链路（权限/交接/跳转）。 */
@@ -527,6 +670,37 @@ struct Index {
           .margin({ top: 8 })
 
         /*
+         * 备注 + 「添加到地址簿」（0.5.01，用户需求：
+         * "连接页面可以在添加时增加添加到地址簿功能，地址簿里能加备注区分是哪位"）。
+         *
+         * 备注写进地址簿的 alias 字段，与 peer 表同一套数据 —— 地址簿页
+         * 「全部/收藏/分组」三个页签读的都是它，所以这里填了什么，
+         * 地址簿里就能看到什么，不存在第二套存储。
+         */
+        Row({ space: 8 }) {
+          TextInput({ placeholder: '备注（选填，如「张三的办公机」）', text: this.peerRemark })
+            .layoutWeight(1)
+            .fontSize(13)
+            .fontColor('#E6EDF7')
+            .placeholderColor('#8FA3BF')
+            .backgroundColor('#0B1F3A')
+            .borderRadius(8)
+            .onChange((v: string) => {
+              this.peerRemark = v;
+            })
+          Button(this.inBook.includes(this.peerId.trim()) ? '已添加' : '添加到地址簿')
+            .fontSize(12)
+            .height(36)
+            .backgroundColor(this.inBook.includes(this.peerId.trim()) ? '#1A3557' : '#1B6BFF')
+            .fontColor('#E6EDF7')
+            .onClick(() => {
+              this.addToAddressBook();
+            })
+        }
+        .width('100%')
+        .margin({ top: 8 })
+
+        /*
          * 对端连接密码。
          *
          * 为什么必须有这个输入框：核心对**空**密码也会照常算哈希并发出去，对端设了固定密码时
@@ -596,7 +770,7 @@ struct Index {
               .fontSize(14)
               .fontColor('#E6EDF7')
               .layoutWeight(1)
-            Text(`${this.favInfos.length}/${FAV_LIMIT}`)
+            Text(`${this.favInfos.length}/${PEER_FAV_LIMIT}`)
               .fontSize(11)
               .fontColor('#8FA3BF')
           }
@@ -612,7 +786,10 @@ struct Index {
                     .fontSize(22)
                     .margin({ right: 10 })
                   Column() {
-                    Text(peerListTitle(info.hostname, info.peerId))
+                    // 备注优先：用户起备注的目的就是"一眼认出这是谁的机器"
+                    Text(info.alias !== null && info.alias.length > 0
+                      ? info.alias
+                      : peerListTitle(info.hostname, info.peerId))
                       .fontSize(14)
                       .fontColor('#E6EDF7')
                       .maxLines(1)
